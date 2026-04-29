@@ -1,0 +1,27 @@
+{
+    "name": "J.A.R.V.I.S. Mobile",
+    "short_name": "JARVIS",
+    "description": "Your personal AI assistant, inspired by Tony Stark's JARVIS.",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#000000",
+    "theme_color": "#00ffff",
+    "icons": [
+        {
+            "src": "icons/jarvis-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/jarvis-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/jarvis-maskable.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

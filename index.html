@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. - Mobile PWA</title>
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            color: #00ffff;
+            -webkit-user-select: none; /* Disable text selection on touch devices */
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 50% 50%, #001520 0%, #000508 50%, #000 100%);
+            z-index: -2;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            animation: gridPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #00ffff;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Scan Line */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: scan 4s linear infinite;
+            opacity: 0.4;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: -3px; }
+            100% { top: 100%; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(32px, 8vw, 64px);
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 40px #00ffff,
+                0 0 80px #004466;
+            letter-spacing: 15px;
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff; }
+            50% { text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff, 0 0 80px #00ffff, 0 0 120px #004466; }
+        }
+
+        .tagline {
+            font-size: clamp(10px, 2vw, 14px);
+            color: #006688;
+            letter-spacing: 5px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .version {
+            display: inline-block;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #00aacc;
+            margin-top: 15px;
+        }
+
+        /* Time Section */
+        .time-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(40px, 10vw, 80px);
+            color: #00ffff;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            font-weight: 300;
+        }
+
+        .date {
+            font-size: clamp(14px, 3vw, 20px);
+            color: #0088aa;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        /* Arc Reactor Core */
+        .arc-reactor-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .arc-reactor {
+            position: relative;
+            width: clamp(200px, 45vw, 320px);
+            height: clamp(200px, 45vw, 320px);
+        }
+
+        .reactor-ring {
+            position: absolute;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px solid;
+        }
+
+        .ring-outer {
+            width: 100%;
+            height: 100%;
+            border-color: rgba(0, 255, 255, 0.15);
+            border-style: dashed;
+            animation: rotateClockwise 30s linear infinite;
+        }
+
+        .ring-1 {
+            width: 90%;
+            height: 90%;
+            border-color: rgba(0, 255, 255, 0.25);
+            animation: rotateCounter 20s linear infinite;
+        }
+
+        .ring-2 {
+            width: 78%;
+            height: 78%;
+            border-color: rgba(0, 255, 255, 0.4);
+            border-width: 3px;
+            animation: rotateClockwise 15s linear infinite;
+        }
+
+        .ring-3 {
+            width: 65%;
+            height: 65%;
+            border-color: rgba(0, 255, 255, 0.6);
+            animation: rotateCounter 10s linear infinite;
+        }
+
+        .ring-4 {
+            width: 50%;
+            height: 50%;
+            border-color: rgba(0, 255, 255, 0.8);
+            border-width: 3px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .ring-inner {
+            width: 35%;
+            height: 35%;
+            border-color: #00ffff;
+            border-width: 4px;
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 30px #00ffff, inset 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        @keyframes rotateClockwise {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes rotateCounter {
+            from { transform: translate(-50%, -50%) rotate(360deg); }
+            to { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            }
+            50% { 
+                transform: translate(-50%, -50%) scale(1.05);
+                box-shadow: 0 0 40px rgba(0, 255, 255, 0.8), 0 0 80px rgba(0, 255, 255, 0.4);
+            }
+        }
+
+        .reactor-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 22%;
+            height: 22%;
+            background: radial-gradient(circle, #ffffff 0%, #00ffff 30%, #0088aa 60%, #004466 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 30px #00ffff,
+                0 0 60px #00ffff,
+                0 0 100px rgba(0, 255, 255, 0.5),
+                inset 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Reactor States */
+        .arc-reactor.listening .reactor-core {
+            background: radial-gradient(circle, #ffffff 0%, #00ff88 30%, #00aa44 60%, #004422 100%);
+            box-shadow: 
+                0 0 30px #00ff88,
+                0 0 60px #00ff88,
+                0 0 100px rgba(0, 255, 136, 0.5);
+        }
+
+        .arc-reactor.listening .reactor-ring {
+            border-color: #00ff88;
+        }
+
+        .arc-reactor.speaking .reactor-core {
+            background: radial-gradient(circle, #ffffff 0%, #ffcc00 30%, #ff8800 60%, #884400 100%);
+            box-shadow: 
+                0 0 30px #ffaa00,
+                0 0 60px #ffaa00,
+                0 0 100px rgba(255, 170, 0, 0.5);
+            animation: speakPulse 0.15s ease-in-out infinite;
+        }
+
+        .arc-reactor.speaking .reactor-ring {
+            border-color: #ffaa00;
+        }
+
+        @keyframes speakPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .arc-reactor.thinking .reactor-core {
+            background: radial-gradient(circle, #ffffff 0%, #aa77ff 30%, #6633cc 60%, #331166 100%);
+            box-shadow: 0 0 50px #aa77ff;
+        }
+
+        /* Sound Wave Visualizer */
+        .sound-visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            height: 60px;
+            margin: 30px 0;
+        }
+
+        .wave-bar {
+            width: 5px;
+            height: 15px;
+            background: linear-gradient(to top, #00ffff, #00ff88);
+            border-radius: 3px;
+            animation: waveAnim 0.6s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+            .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(8) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(9) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(10) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(11) { animation-delay: 0s; }
+
+        @keyframes waveAnim {
+            0%, 100% { height: 15px; opacity: 0.5; }
+            50% { height: 55px; opacity: 1; }
+        }
+
+        .sound-visualizer.idle .wave-bar {
+            animation: none;
+            height: 15px;
+            opacity: 0.3;
+        }
+
+        /* Status Display */
+        .status-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .status-text {
+            font-size: 18px;
+            color: #00aacc;
+            letter-spacing: 1px;
+        }
+
+        .status-text.listening {
+            color: #00ff88;
+        }
+
+        .status-text.speaking {
+            color: #ffaa00;
+        }
+
+        /* Conversation Box */
+        .conversation-box {
+            background: rgba(0, 30, 40, 0.7);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 25px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .conversation-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .conversation-label {
+            font-size: 11px;
+            color: #006688;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .conversation-text {
+            font-size: clamp(16px, 3vw, 22px);
+            line-height: 1.8;
+            color: #ccffff;
+            min-height: 60px;
+        }
+
+        .conversation-text .highlight {
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        /* Language Indicator */
+        .language-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .lang-badge {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-badge:hover {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        .lang-badge.active {
+            background: #00ffff;
+            color: #000;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .ctrl-btn {
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 15px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ctrl-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .ctrl-btn:hover::before {
+            left: 100%;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .ctrl-btn.active {
+            background: #00ff88;
+            border-color: #00ff88;
+            color: #000;
+            animation: activePulse 1.5s infinite;
+        }
+
+        @keyframes activePulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.8); }
+        }
+
+        .ctrl-btn.danger {
+            border-color: #ff4466;
+            color: #ff4466;
+        }
+
+        .ctrl-btn.camera {
+            border-color: #aa77ff;
+            color: #aa77ff;
+        }
+
+        /* Input Section */
+        .input-section {
+            display: flex;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .text-input {
+            flex: 1;
+            background: rgba(0, 40, 50, 0.6);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 18px 28px;
+            color: #00ffff;
+            font-size: 16px;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .text-input::placeholder {
+            color: rgba(0, 255, 255, 0.4);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #00ffff, #00aacc);
+            border: none;
+            color: #000;
+            padding: 18px 35px;
+            border-radius: 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Quick Commands */
+        .quick-section {
+            margin: 30px 0;
+        }
+
+        .quick-title {
+            text-align: center;
+            font-size: 12px;
+            color: #006688;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .quick-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .quick-chip {
+            background: rgba(0, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            padding: 10px 18px;
+            border-radius: 25px;
+            color: #00aacc;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-chip:hover {
+            background: rgba(0, 255, 255, 0.15);
+            color: #00ffff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .quick-chip.hindi {
+            border-color: rgba(255, 153, 0, 0.4);
+            color: #ffaa44;
+        }
+
+        .quick-chip.hindi:hover {
+            background: rgba(255, 153, 0, 0.15);
+            color: #ffcc00;
+        }
+
+        /* Panels Container */
+        .panels-container {
+            margin: 30px 0;
+        }
+
+        .panel-tabs {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-tab {
+            background: rgba(0, 50, 60, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 12px 22px;
+            border-radius: 12px 12px 0 0;
+            color: #00aacc;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .panel-tab:hover {
+            background: rgba(0, 80, 90, 0.5);
+        }
+
+        .panel-tab.active {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #00ffff;
+            border-bottom-color: transparent;
+            color: #00ffff;
+        }
+
+        .panel {
+            display: none;
+            background: rgba(0, 25, 35, 0.85);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 0 15px 15px 15px;
+            padding: 25px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .panel-header h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00ffff;
+            font-size: 18px;
+        }
+
+        .panel-item {
+            background: rgba(0, 50, 60, 0.4);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .panel-item:hover {
+            border-color: rgba(0, 255, 255, 0.4);
+            background: rgba(0, 60, 70, 0.5);
+        }
+
+        .panel-item .content {
+            color: #aadddd;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .panel-item .timestamp {
+            font-size: 11px;
+            color: #006688;
+            margin-top: 10px;
+        }
+
+        .panel-item .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 68, 102, 0.15);
+            border: 1px solid rgba(255, 68, 102, 0.5);
+            color: #ff6688;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s;
+        }
+
+        .panel-item .delete-btn:hover {
+            background: #ff4466;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #445566;
+        }
+
+        .empty-state .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Add Form */
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-form input,
+        .add-form textarea {
+            flex: 1;
+            background: rgba(0, 40, 50, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            color: #00ffff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .add-form button {
+            background: #00ff88;
+            border: none;
+            color: #000;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-form button:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Message Panel */
+        .message-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message-form input,
+        .message-form textarea {
+            background: rgba(0, 40, 50, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            color: #00ffff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .message-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .message-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .message-buttons button {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .whatsapp-btn { background: #25D366; color: #fff; }
+        .sms-btn { background: #0088ff; color: #fff; }
+        .email-btn { background: #ff6600; color: #fff; }
+
+        .message-buttons button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Help Grid */
+        .help-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .help-card {
+            background: rgba(0, 50, 60, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s;
+        }
+
+        .help-card:hover {
+            border-color: rgba(0, 255, 255, 0.4);
+        }
+
+        .help-card h4 {
+            color: #00ff88;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-card p {
+            color: #88aaaa;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 30, 40, 0.95);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 18px 28px;
+            color: #00ffff;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.4s ease;
+            max-width: 350px;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-color: #00ff88; color: #00ff88; }
+        .toast.warning { border-color: #ffaa00; color: #ffaa00; }
+        .toast.error { border-color: #ff4466; color: #ff4466; }
+
+        /* Conversation History */
+        .conversation-history {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .chat-bubble {
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .chat-bubble.user {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            margin-left: 40px;
+        }
+
+        .chat-bubble.jarvis {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            margin-right: 40px;
+        }
+
+        .chat-bubble .speaker {
+            font-size: 11px;
+            color: #006688;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chat-bubble.user .speaker { color: #00aa66; }
+        .chat-bubble.jarvis .speaker { color: #00aacc; }
+
+        /* Camera Section */
+        .camera-section {
+            display: none;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .camera-section.active {
+            display: block;
+        }
+
+        #cameraFeed {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            border: 3px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        #capturedPhoto {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 15px;
+            border: 2px solid #00ff88;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .logo {
+                letter-spacing: 8px;
+            }
+
+            .control-panel {
+                gap: 10px;
+            }
+
+            .ctrl-btn {
+                padding: 12px 20px;
+                font-size: 11px;
+            }
+
+            .panel-tabs {
+                gap: 3px;
+            }
+
+            .panel-tab {
+                padding: 10px 15px;
+                font-size: 11px;
+            }
+
+            .toast {
+                left: 15px;
+                right: 15px;
+                bottom: 20px;
+            }
+
+            .quick-chip {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 50, 60, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00aacc;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="grid-overlay"></div>
+    <div class="scan-line"></div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">J.A.R.V.I.S.</h1>
+            <p class="tagline">Just A Rather Very Intelligent System</p>
+            <span class="version">Mobile PWA Edition</span>
+        </header>
+
+        <!-- Time -->
+        <div class="time-section">
+            <div class="time" id="currentTime">00:00:00</div>
+            <div class="date" id="currentDate">Loading...</div>
+        </div>
+
+        <!-- Arc Reactor -->
+        <div class="arc-reactor-container">
+            <div class="arc-reactor" id="arcReactor">
+                <div class="reactor-ring ring-outer"></div>
+                <div class="reactor-ring ring-1"></div>
+                <div class="reactor-ring ring-2"></div>
+                <div class="reactor-ring ring-3"></div>
+                <div class="reactor-ring ring-4"></div>
+                <div class="reactor-ring ring-inner"></div>
+                <div class="reactor-core"></div>
+            </div>
+        </div>
+
+        <!-- Sound Visualizer -->
+        <div class="sound-visualizer idle" id="soundVisualizer">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+        </div>
+
+        <!-- Status -->
+        <div class="status-display">
+            <div class="status-text" id="statusText">Say "JARVIS" to begin • "जार्विस" बोलें शुरू करने के लिए</div>
+        </div>
+
+        <!-- Conversation Box -->
+        <div class="conversation-box">
+            <div class="language-indicator">
+                <span class="lang-badge active" id="langEN" onclick="setLanguage('en')">🇬🇧 EN</span>
+                <span class="lang-badge" id="langHI" onclick="setLanguage('hi')">🇮🇳 हिंदी</span>
+            </div>
+            <div class="conversation-label">J.A.R.V.I.S. Response</div>
+            <p class="conversation-text" id="responseText">
+                Welcome, Sir. I am <span class="highlight">J.A.R.V.I.S.</span>, your personal AI assistant. 
+                All systems are fully operational and at your service. How may I assist you today?
+            </p>
+        </div>
+
+        <!-- Controls -->
+        <div class="control-panel">
+            <button class="ctrl-btn" id="listenBtn" onclick="startListening()">🎤 Start Listening</button>
+            <button class="ctrl-btn" onclick="stopListening()">⏹️ Stop</button>
+            <button class="ctrl-btn camera" onclick="openCamera()">📷 Camera</button>
+            <button class="ctrl-btn" onclick="repeatLastResponse()">🔄 Repeat</button>
+        </div>
+
+        <!-- Camera Section -->
+        <div class="camera-section" id="cameraSection">
+            <video id="cameraFeed" autoplay playsinline></video>
+            <img id="capturedPhoto" alt="Captured Photo">
+            <div class="camera-controls">
+                <button class="ctrl-btn" onclick="capturePhoto()">📸 Capture</button>
+                <button class="ctrl-btn" onclick="downloadPhoto()">⬇️ Download</button>
+                <button class="ctrl-btn" onclick="saveToGallery()">💾 Save</button>
+                <button class="ctrl-btn danger" onclick="closeCamera()">✖️ Close</button>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-section">
+            <input type="text" class="text-input" id="textInput" placeholder="Type your command here... यहाँ टाइप करें..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendCommand()">SEND</button>
+        </div>
+
+        <!-- Quick Commands -->
+        <div class="quick-section">
+            <div class="quick-title">⚡ Quick Commands • त्वरित कमांड</div>
+            <div class="quick-grid">
+                <div class="quick-chip" onclick="executeCmd('hello jarvis')">Hello JARVIS</div>
+                <div class="quick-chip hindi" onclick="executeCmd('नमस्ते जार्विस')">नमस्ते जार्विस</div>
+                <div class="quick-chip" onclick="executeCmd('what time is it')">What time?</div>
+                <div class="quick-chip hindi" onclick="executeCmd('समय क्या हुआ')">समय क्या हुआ?</div>
+                <div class="quick-chip" onclick="executeCmd('open youtube app')">YouTube App</div>
+                <div class="quick-chip" onclick="executeCmd('open whatsapp app')">WhatsApp App</div>
+                <div class="quick-chip" onclick="executeCmd('tell me a joke')">Tell Joke</div>
+                <div class="quick-chip hindi" onclick="executeCmd('एक जोक सुनाओ')">जोक सुनाओ</div>
+                <div class="quick-chip" onclick="executeCmd('motivate me')">Motivate Me</div>
+                <div class="quick-chip hindi" onclick="executeCmd('मुझे मोटिवेट करो')">मोटिवेट करो</div>
+                <div class="quick-chip" onclick="executeCmd('take a photo')">Take Photo</div>
+                <div class="quick-chip" onclick="executeCmd('send message')">Send Message</div>
+            </div>
+        </div>
+
+        <!-- Panel Tabs -->
+        <div class="panels-container">
+            <div class="panel-tabs">
+                <div class="panel-tab active" onclick="showPanel('notes')">📝 Notes</div>
+                <div class="panel-tab" onclick="showPanel('reminders')">⏰ Reminders</div>
+                <div class="panel-tab" onclick="showPanel('memory')">🧠 Memory</div>
+                <div class="panel-tab" onclick="showPanel('history')">💬 History</div>
+                <div class="panel-tab" onclick="showPanel('message')">📱 Message</div>
+                <div class="panel-tab" onclick="showPanel('gallery')">🖼️ Gallery</div>
+                <div class="panel-tab" onclick="showPanel('help')">❓ Help</div>
+            </div>
+
+            <!-- Notes Panel -->
+            <div class="panel active" id="notesPanel">
+                <div class="panel-header">
+                    <h3>📝 My Notes • मेरे नोट्स</h3>
+                </div>
+                <div class="add-form">
+                    <input type="text" id="noteInput" placeholder="Write a note... नोट लिखें...">
+                    <button onclick="addNote()">+ Add</button>
+                </div>
+                <div id="notesList"></div>
+            </div>
+
+            <!-- Reminders Panel -->
+            <div class="panel" id="remindersPanel">
+                <div class="panel-header">
+                    <h3>⏰ Reminders • रिमाइंडर</h3>
+                </div>
+                <div class="add-form">
+                    <input type="text" id="reminderText" placeholder="Reminder... रिमाइंडर..." style="flex: 2;">
+                    <input type="number" id="reminderMins" placeholder="Minutes" style="flex: 1; max-width: 100px;">
+                    <button onclick="addReminder()">Set</button>
+                </div>
+                <div id="remindersList"></div>
+            </div>
+
+            <!-- Memory Panel -->
+            <div class="panel" id="memoryPanel">
+                <div class="panel-header">
+                    <h3>🧠 Memory Bank • मेमोरी बैंक</h3>
+                </div>
+                <p style="color: #006688; font-size: 13px; margin-bottom: 15px;">
+                    JARVIS remembers everything you tell him, even after shutdown.<br>
+                    जार्विस आपकी बताई हर बात याद रखता है।
+                </p>
+                <div id="memoryList"></div>
+            </div>
+
+            <!-- History Panel -->
+            <div class="panel" id="historyPanel">
+                <div class="panel-header">
+                    <h3>💬 Conversation History</h3>
+                </div>
+                <div class="conversation-history" id="chatHistory"></div>
+            </div>
+
+            <!-- Message Panel -->
+            <div class="panel" id="messagePanel">
+                <div class="panel-header">
+                    <h3>📱 Send Message • संदेश भेजें</h3>
+                </div>
+                <div class="message-form">
+                    <input type="text" id="phoneInput" placeholder="Phone number with country code (+91...)">
+                    <textarea id="messageInput" placeholder="Your message... आपका संदेश..."></textarea>
+                    <div class="message-buttons">
+                        <button class="whatsapp-btn" onclick="sendWhatsApp()">📱 WhatsApp</button>
+                        <button class="sms-btn" onclick="sendSMS()">💬 SMS</button>
+                        <button class="email-btn" onclick="sendEmail()">📧 Email</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery Panel -->
+            <div class="panel" id="galleryPanel">
+                <div class="panel-header">
+                    <h3>🖼️ Photo Gallery • फोटो गैलरी</h3>
+                </div>
+                <p style="color: #006688; margin-bottom: 15px; font-size: 13px;">
+                    Photos you capture are saved here.
+                </p>
+                <div class="gallery-grid" id="galleryGrid"></div>
+            </div>
+
+            <!-- Help Panel -->
+            <div class="panel" id="helpPanel">
+                <div class="panel-header">
+                    <h3>❓ Command Guide • कमांड गाइड</h3>
+                </div>
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h4>🎤 Voice Activation</h4>
+                        <p>English: Say "JARVIS" + command<br>Hindi: "जार्विस" + कमांड बोलें</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>🌐 Open Apps & Websites</h4>
+                        <p>"Open YouTube App" • "Open Instagram" • "Open [any site]"<br>"यूट्यूब ऐप खोलो" • "गूगल खोलो"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>📝 Notes</h4>
+                        <p>"Save note [text]" • "Show my notes"<br>"नोट सेव करो [text]" • "मेरे नोट्स दिखाओ"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>⏰ Reminders</h4>
+                        <p>"Remind me in 5 minutes to [task]"<br>"5 मिनट में याद दिलाओ [काम]"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>🧠 Memory</h4>
+                        <p>"Remember that [info]" • "What do you remember?"<br>"याद रखो कि [जानकारी]"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>💬 Messaging</h4>
+                        <p>"Send message" • "WhatsApp [number]"<br>"मैसेज भेजो"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>📷 Camera</h4>
+                        <p>"Take a photo" • "Open camera"<br>"फोटो लो" • "कैमरा खोलो"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>🔍 Search</h4>
+                        <p>"Search for [topic]" • "Google [query]"<br>"[topic] खोजो"</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>🎯 Other</h4>
+                        <p>"What time is it?" • "Tell me a joke" • "Motivate me" • "Calculate 5+3"<br>"समय क्या है?" • "जोक सुनाओ"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // J.A.R.V.I.S. PWA Mobile Edition
+        // =====================================================
+
+        // DOM Elements
+        const arcReactor = document.getElementById('arcReactor');
+        const soundVisualizer = document.getElementById('soundVisualizer');
+        const statusText = document.getElementById('statusText');
+        const responseText = document.getElementById('responseText');
+        const listenBtn = document.getElementById('listenBtn');
+        const textInput = document.getElementById('textInput');
+        const currentTime = document.getElementById('currentTime');
+        const currentDate = document.getElementById('currentDate');
+        const toast = document.getElementById('toast');
+
+        // Speech APIs
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+        let continuousMode = false;
+        const synth = window.speechSynthesis;
+        let lastResponse = '';
+
+        // Current Language
+        let currentLang = 'en'; // 'en' or 'hi'
+
+        // Camera
+        let cameraStream = null;
+        let capturedImageData = null;
+
+        // User Data (Persistent)
+        let jarvisData = {
+            name: 'Sir',
+            nameHindi: 'सर',
+            notes: [],
+            reminders: [],
+            memory: [],
+            chatHistory: [],
+            gallery: [],
+            settings: {
+                voiceSpeed: 0.9, // Slightly slower for elegance
+                voicePitch: 1
+            }
+        };
+
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+
+        function initialize() {
+            loadData();
+            updateClock();
+            setInterval(updateClock, 1000);
+            createParticles();
+            initSpeechRecognition();
+            renderAllPanels();
+            checkReminders();
+            setInterval(checkReminders, 30000);
+            requestNotifications();
+            registerServiceWorker(); // PWA: Register service worker
+
+            // Welcome message after 1.5 seconds
+            setTimeout(() => {
+                const hour = new Date().getHours();
+                let greeting = '';
+                
+                if (hour < 12) greeting = 'Good morning';
+                else if (hour < 17) greeting = 'Good afternoon';
+                else greeting = 'Good evening';
+
+                speak(`${greeting}, ${jarvisData.name}. I am JARVIS, your personal AI assistant. All systems are online and fully operational. How may I assist you today?`, 'en');
+            }, 1500);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('jarvisPWADATA');
+            if (saved) {
+                jarvisData = JSON.parse(saved);
+                // Ensure default settings are present if not loaded
+                jarvisData.settings = jarvisData.settings || { voiceSpeed: 0.9, voicePitch: 1 };
+                jarvisData.gallery = jarvisData.gallery || []; // Ensure gallery exists
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('jarvisPWADATA', JSON.stringify(jarvisData));
+        }
+
+        // =====================================================
+        // PWA Specific Functions
+        // =====================================================
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((reg) => console.log('Service Worker Registered!', reg))
+                    .catch((err) => console.error('Service Worker Registration Failed:', err));
+            }
+        }
+
+        // =====================================================
+        // TIME & DATE
+        // =====================================================
+
+        function updateClock() {
+            const now = new Date();
+            currentTime.textContent = now.toLocaleTimeString('en-US', { hour12: false });
+            
+            const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            currentDate.textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // =====================================================
+        // PARTICLES
+        // =====================================================
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // =====================================================
+        // SPEECH RECOGNITION
+        // =====================================================
+
+        function initSpeechRecognition() {
+            if (!SpeechRecognition) {
+                statusText.textContent = '❌ Speech recognition not supported. Please use text input.';
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US'; // Will dynamically change based on currentLang
+
+            recognition.onstart = () => {
+                isListening = true;
+                arcReactor.classList.add('listening');
+                arcReactor.classList.remove('speaking', 'thinking');
+                soundVisualizer.classList.remove('idle');
+                statusText.textContent = currentLang === 'hi' ? '🎤 सुन रहा हूं...' : '🎤 Listening...';
+                statusText.className = 'status-text listening';
+                listenBtn.classList.add('active');
+                listenBtn.innerHTML = currentLang === 'hi' ? '🎤 सुन रहा हूं...' : '🎤 Listening...';
+            };
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                if (interimTranscript) {
+                    statusText.textContent = `${currentLang === 'hi' ? 'सुन रहा हूं:' : 'Hearing:'} "${interimTranscript}"`;
+                }
+
+                if (finalTranscript) {
+                    processUserInput(finalTranscript.trim());
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error === 'not-allowed') {
+                    statusText.textContent = '❌ Microphone access denied! Please allow microphone.';
+                }
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                arcReactor.classList.remove('listening');
+                soundVisualizer.classList.add('idle');
+                listenBtn.classList.remove('active');
+                listenBtn.innerHTML = currentLang === 'hi' ? '🎤 शुरू करें' : '🎤 Start Listening';
+                statusText.className = 'status-text';
+
+                if (continuousMode) {
+                    setTimeout(() => {
+                        if (continuousMode) {
+                            try { recognition.start(); } catch(e) {}
+                        }
+                    }, 100);
+                } else {
+                    statusText.textContent = currentLang === 'hi' ? 'जार्विस बोलें शुरू करने के लिए' : 'Say "JARVIS" to begin';
+                }
+            };
+        }
+
+        function startListening() {
+            if (recognition && !isListening) {
+                continuousMode = true;
+                // Set language based on current selection
+                recognition.lang = currentLang === 'hi' ? 'hi-IN' : 'en-US';
+                try { recognition.start(); } catch(e) {}
+            }
+        }
+
+        function stopListening() {
+            continuousMode = false;
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+        }
+
+        // =====================================================
+        // SPEECH SYNTHESIS - THE JARVIS VOICE (Optimized Male Voice Selection)
+        // =====================================================
+
+        function speak(text, lang = 'en') {
+            synth.cancel(); // Stop any current speech
+            lastResponse = text;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Voice settings for JARVIS-like voice
+            utterance.rate = jarvisData.settings.voiceSpeed; // Slightly slower for elegance
+            utterance.pitch = jarvisData.settings.voicePitch;
+            utterance.volume = 1;
+
+            // Get available voices
+            let voices = synth.getVoices();
+            
+            // If voices not loaded yet, wait
+            if (voices.length === 0) {
+                synth.onvoiceschanged = () => {
+                    voices = synth.getVoices();
+                    setVoice(utterance, voices, lang);
+                    synth.speak(utterance);
+                };
+            } else {
+                setVoice(utterance, voices, lang);
+            }
+
+            utterance.onstart = () => {
+                arcReactor.classList.add('speaking');
+                arcReactor.classList.remove('listening', 'thinking');
+                soundVisualizer.classList.remove('idle');
+                statusText.textContent = currentLang === 'hi' ? '🔊 बोल रहा हूं...' : '🔊 Speaking...';
+                statusText.className = 'status-text speaking';
+            };
+
+            utterance.onend = () => {
+                arcReactor.classList.remove('speaking');
+                soundVisualizer.classList.add('idle');
+                statusText.textContent = currentLang === 'hi' ? 'जारी रखने के लिए जार्विस बोलें' : 'Say "JARVIS" to continue';
+                statusText.className = 'status-text';
+            };
+
+            synth.speak(utterance);
+        }
+
+        function setVoice(utterance, voices, lang) {
+            let selectedVoice = null;
+
+            if (lang === 'hi') {
+                // Prioritize male Hindi voices if available
+                selectedVoice = voices.find(v => v.lang.includes('hi') && v.name.toLowerCase().includes('male')) ||
+                               voices.find(v => v.lang.includes('hi')) ||
+                               voices.find(v => v.lang.includes('IN'));
+            } else {
+                // Prioritize male British English voices for JARVIS-like effect
+                selectedVoice = voices.find(v => v.name.includes('Google UK English Male')) ||
+                               voices.find(v => v.name.includes('Daniel')) || // Common male UK English voice name
+                               voices.find(v => v.name.toLowerCase().includes('british') && v.name.toLowerCase().includes('male')) ||
+                               voices.find(v => v.lang === 'en-GB' && v.name.toLowerCase().includes('male')) ||
+                               voices.find(v => v.lang === 'en-GB') || // Fallback to any UK English
+                               voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('male')) || // Any male English
+                               voices.find(v => v.lang.startsWith('en')); // Any English
+            }
+
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+                console.log('Using voice:', selectedVoice.name, selectedVoice.lang);
+            } else {
+                console.warn('No specific male voice found for', lang, '. Falling back to default or first available.');
+            }
+        }
+
+        function repeatLastResponse() {
+            if (lastResponse) {
+                speak(lastResponse, currentLang);
+            }
+        }
+
+        // =====================================================
+        // LANGUAGE SWITCHING
+        // =====================================================
+
+        function setLanguage(langCode) {
+            currentLang = langCode;
+            document.getElementById('langEN').classList.toggle('active', langCode === 'en');
+            document.getElementById('langHI').classList.toggle('active', langCode === 'hi');
+            
+            if (recognition) {
+                recognition.lang = langCode === 'hi' ? 'hi-IN' : 'en-US';
+            }
+
+            showToast(langCode === 'hi' ? 'भाषा: हिंदी' : 'Language: English', 'success');
+        }
+
+        // =====================================================
+        // RESPONSE DISPLAY
+        // =====================================================
+
+        function displayResponse(text) {
+            responseText.innerHTML = '';
+            let i = 0;
+            
+            const typeWriter = setInterval(() => {
+                if (i < text.length) {
+                    // Highlight JARVIS's name in the response
+                    if (text.substring(i, i + 6).toLowerCase() === 'jarvis') {
+                        responseText.innerHTML += '<span class="highlight">JARVIS</span>';
+                        i += 6;
+                    } else if (text.substring(i, i + jarvisData.name.length).toLowerCase() === jarvisData.name.toLowerCase()) {
+                         responseText.innerHTML += `<span class="highlight">${text.substring(i, i + jarvisData.name.length)}</span>`;
+                         i += jarvisData.name.length;
+                    } else {
+                        responseText.innerHTML += text.charAt(i);
+                        i++;
+                    }
+                } else {
+                    clearInterval(typeWriter);
+                }
+            }, 20);
+        }
+
+        function respond(text, lang = 'en') {
+            // Add to chat history
+            addToHistory('jarvis', text);
+            
+            // Display and speak
+            displayResponse(text);
+            speak(text, lang);
+        }
+
+        // =====================================================
+        // COMMAND PROCESSING
+        // =====================================================
+
+        function processUserInput(input) {
+            const cmd = input.toLowerCase().trim();
+            
+            // Add to history
+            addToHistory('user', input);
+            
+            statusText.textContent = `${currentLang === 'hi' ? 'आपने कहा:' : 'You said:'} "${input}"`;
+            
+            // Show thinking state
+            arcReactor.classList.add('thinking');
+            
+            // Detect language (improving detection)
+            const isHindi = /[\u0900-\u097F]/.test(cmd) || 
+                           cmd.includes('जार्विस') || cmd.includes('namaste') ||
+                           cmd.includes('kya') || cmd.includes('karo') ||
+                           cmd.includes('batao') || cmd.includes('hoon') || cmd.includes('hai');
+            
+            // Remove wake word
+            let command = cmd
+                .replace(/jarvis|jarwis|hey jarvis|ok jarvis/gi, '')
+                .replace(/जार्विस|जारविस/gi, '')
+                .trim();
+            
+            // If only wake word
+            if (!command || command.length < 2) {
+                if (isHindi) {
+                    respond(`जी ${jarvisData.nameHindi}? मैं आपकी क्या सेवा कर सकता हूं?`, 'hi');
+                } else {
+                    respond(`Yes, ${jarvisData.name}? How may I be of service?`, 'en');
+                }
+                return;
+            }
+
+            // Process with slight delay for "thinking" effect
+            setTimeout(() => {
+                arcReactor.classList.remove('thinking');
+                handleCommand(command, isHindi);
+            }, 500);
+        }
+
+        function handleCommand(cmd, isHindi) {
+            const name = isHindi ? jarvisData.nameHindi : jarvisData.name;
+            const lang = isHindi ? 'hi' : 'en';
+
+            // ========== GREETINGS ==========
+            if (matchCmd(cmd, ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'नमस्ते', 'नमस्कार', 'हेलो', 'हाय'])) {
+                const responses = isHindi ? [
+                    `नमस्ते ${name}! आज आप कैसे हैं? मैं आपकी सेवा में हाज़िर हूं।`,
+                    `प्रणाम ${name}। बताइए, मैं आपके लिए क्या कर सकता हूं?`,
+                    `हैलो ${name}! सब सिस्टम्स पूरी तरह से ऑपरेशनल हैं। आपकी क्या सेवा करूं?`
+                ] : [
+                    `Hello, ${name}. It's a pleasure to hear from you. How may I assist you today?`,
+                    `Greetings, ${name}. All systems are at your disposal. What can I do for you?`,
+                    `Good to see you, ${name}. I'm fully operational and ready to help.`
+                ];
+                respond(randomChoice(responses), lang);
+            }
+
+            // ========== IDENTITY ==========
+            else if (matchCmd(cmd, ['who are you', 'what are you', 'your name', 'introduce yourself', 'तुम कौन हो', 'तुम्हारा नाम', 'अपना परिचय दो'])) {
+                if (isHindi) {
+                    respond(`मैं जार्विस हूं, ${name}। Just A Rather Very Intelligent System। मुझे टोनी स्टार्क की प्रेरणा से बनाया गया है। मैं आपका व्यक्तिगत AI सहायक हूं, और मैं यहां आपकी हर तरह से मदद करने के लिए हूं।`, 'hi');
+                } else {
+                    respond(`I am J.A.R.V.I.S., ${name}. Just A Rather Very Intelligent System. I am your personal AI assistant, inspired by the original JARVIS created by Tony Stark. I am here to assist you with whatever you need, from opening applications to remembering important information.`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['what can you do', 'your abilities', 'help me', 'features', 'तुम क्या कर सकते हो', 'तुम्हारी abilities'])) {
+                if (isHindi) {
+                    respond(`${name}, मैं बहुत कुछ कर सकता हूं। वेबसाइट्स खोलना, गूगल पर सर्च करना, नोट्स सेव करना, रिमाइंडर सेट करना, फोटो लेना, व्हाट्सएप पर मैसेज भेजना, जोक्स सुनाना, और आपकी बातें याद रखना। बस बोलिए, मैं हाज़िर हूं।`, 'hi');
+                } else {
+                    respond(`I am capable of many things, ${name}. I can open any website or app, search the internet, save your notes, set reminders, take photographs, send messages via WhatsApp, remember important information, tell jokes, provide motivation, give suggestions, and much more. Simply ask, and I shall deliver.`, 'en');
+                }
+            }
+
+            // ========== TIME ==========
+            else if (matchCmd(cmd, ['what time', 'time is it', 'current time', 'tell me the time', 'समय क्या', 'टाइम क्या', 'कितने बजे', 'समय बताओ'])) {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+                
+                if (isHindi) {
+                    respond(`${name}, अभी समय है ${timeStr}।`, 'hi');
+                } else {
+                    respond(`The current time is ${timeStr}, ${name}.`, 'en');
+                }
+            }
+
+            // ========== DATE ==========
+            else if (matchCmd(cmd, ['what date', 'today\'s date', 'what day', 'आज क्या तारीख', 'आज कौन सा दिन', 'तारीख बताओ'])) {
+                const now = new Date();
+                
+                if (isHindi) {
+                    const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+                    const dateStr = now.toLocaleDateString('hi-IN', options);
+                    respond(`${name}, आज ${dateStr} है।`, 'hi');
+                } else {
+                    const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+                    respond(`Today is ${dateStr}, ${name}.`, 'en');
+                }
+            }
+
+            // ========== CAMERA ==========
+            else if (matchCmd(cmd, ['take photo', 'take a photo', 'capture', 'open camera', 'camera', 'फोटो लो', 'कैमरा खोलो', 'तस्वीर लो'])) {
+                openCamera();
+                if (isHindi) {
+                    respond(`कैमरा खोल रहा हूं, ${name}। "कैप्चर" बोलें या बटन दबाएं फोटो लेने के लिए।`, 'hi');
+                } else {
+                    respond(`Opening camera, ${name}. Say "capture" or click the button to take a photograph.`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['show photos', 'my photos', 'gallery', 'show gallery', 'मेरी फोटोज', 'गैलरी दिखाओ'])) {
+                showPanel('gallery');
+                respond(isHindi ? `यह रही आपकी गैलरी, ${name}।` : `Here is your photo gallery, ${name}.`, lang);
+            }
+
+            // ========== OPEN MOBILE APPS (URL SCHEMES) ==========
+            // Note: These only work if the app is installed and configured to handle the URL scheme
+            else if (matchCmd(cmd, ['open youtube app', 'youtube app', 'यूट्यूब ऐप खोलो'])) {
+                if (isHindi) respond(`यूट्यूब ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening YouTube app, ${name}.`, 'en');
+                setTimeout(() => window.open('vnd.youtube://', '_blank'), 1000); // Android/iOS scheme
+            }
+            else if (matchCmd(cmd, ['open whatsapp app', 'whatsapp app', 'व्हाट्सएप ऐप खोलो'])) {
+                if (isHindi) respond(`व्हाट्सएप ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening WhatsApp app, ${name}.`, 'en');
+                setTimeout(() => window.open('whatsapp://', '_blank'), 1000); // Android/iOS scheme
+            }
+            else if (matchCmd(cmd, ['open instagram app', 'instagram app', 'इंस्टाग्राम ऐप खोलो'])) {
+                if (isHindi) respond(`इंस्टाग्राम ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening Instagram app, ${name}.`, 'en');
+                setTimeout(() => window.open('instagram://', '_blank'), 1000); // Android/iOS scheme
+            }
+            else if (matchCmd(cmd, ['open maps app', 'maps app', 'मैप्स ऐप खोलो'])) {
+                if (isHindi) respond(`मैप्स ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening Maps app, ${name}.`, 'en');
+                setTimeout(() => window.open('geo:0,0?q=current+location', '_blank'), 1000); // Universal geo scheme
+            }
+            else if (matchCmd(cmd, ['open facebook app', 'facebook app', 'फेसबुक ऐप खोलो'])) {
+                if (isHindi) respond(`फेसबुक ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening Facebook app, ${name}.`, 'en');
+                setTimeout(() => window.open('fb://', '_blank'), 1000); // Android/iOS scheme
+            }
+            else if (matchCmd(cmd, ['open twitter app', 'twitter app', 'ट्विटर ऐप खोलो'])) {
+                if (isHindi) respond(`ट्विटर ऐप खोल रहा हूं, ${name}।`, 'hi');
+                else respond(`Opening Twitter app, ${name}.`, 'en');
+                setTimeout(() => window.open('twitter://', '_blank'), 1000); // Android/iOS scheme
+            }
+            else if (matchCmd(cmd, ['open app'])) {
+                const appName = cmd.replace('open app', '').trim();
+                let opened = false;
+                if (appName.includes('youtube')) {
+                    setTimeout(() => window.open('vnd.youtube://', '_blank'), 1000); opened = true;
+                } else if (appName.includes('whatsapp')) {
+                    setTimeout(() => window.open('whatsapp://', '_blank'), 1000); opened = true;
+                } else if (appName.includes('instagram')) {
+                    setTimeout(() => window.open('instagram://', '_blank'), 1000); opened = true;
+                } else if (appName.includes('facebook')) {
+                    setTimeout(() => window.open('fb://', '_blank'), 1000); opened = true;
+                } else if (appName.includes('twitter') || appName.includes('x')) {
+                    setTimeout(() => window.open('twitter://', '_blank'), 1000); opened = true;
+                } else if (appName.includes('maps')) {
+                    setTimeout(() => window.open('geo:0,0?q=current+location', '_blank'), 1000); opened = true;
+                }
+                
+                if (opened) {
+                    if (isHindi) respond(`${appName} ऐप खोल रहा हूं, ${name}।`, 'hi');
+                    else respond(`Opening ${appName} app, ${name}.`, 'en');
+                } else {
+                    if (isHindi) respond(`${appName} ऐप खोलने का तरीका मुझे नहीं पता, ${name}।`, 'hi');
+                    else respond(`I do not have a direct scheme to open the ${appName} app, ${name}.`, 'en');
+                }
+            }
+
+
+            // ========== OPEN WEBSITES ==========
+            else if (matchCmd(cmd, ['open youtube', 'यूट्यूब खोलो'])) {
+                respond(isHindi ? `यूट्यूब वेबसाइट खोल रहा हूं, ${name}।` : `Opening YouTube website, ${name}.`, lang);
+                setTimeout(() => window.open('https://youtube.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open google', 'गूगल खोलो'])) {
+                respond(isHindi ? `गूगल वेबसाइट खोल रहा हूं, ${name}।` : `Opening Google website, ${name}.`, lang);
+                setTimeout(() => window.open('https://google.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open chatgpt', 'open chat gpt', 'open ai', 'चैट जीपीटी खोलो'])) {
+                respond(isHindi ? `ChatGPT वेबसाइट खोल रहा हूं, ${name}।` : `Opening ChatGPT website, ${name}.`, lang);
+                setTimeout(() => window.open('https://chat.openai.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open instagram', 'इंस्टाग्राम खोलो'])) {
+                respond(isHindi ? `इंस्टाग्राम वेबसाइट खोल रहा हूं, ${name}।` : `Opening Instagram website, ${name}.`, lang);
+                setTimeout(() => window.open('https://instagram.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open facebook', 'फेसबुक खोलो'])) {
+                respond(isHindi ? `फेसबुक वेबसाइट खोल रहा हूं, ${name}।` : `Opening Facebook website, ${name}.`, lang);
+                setTimeout(() => window.open('https://facebook.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open twitter', 'open x', 'ट्विटर खोलो'])) {
+                respond(isHindi ? `ट्विटर वेबसाइट खोल रहा हूं, ${name}।` : `Opening Twitter website, ${name}.`, lang);
+                setTimeout(() => window.open('https://twitter.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open linkedin', 'लिंक्डइन खोलो'])) {
+                respond(isHindi ? `लिंक्डइन वेबसाइट खोल रहा हूं, ${name}।` : `Opening LinkedIn website, ${name}.`, lang);
+                setTimeout(() => window.open('https://linkedin.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open github', 'गिटहब खोलो'])) {
+                respond(isHindi ? `गिटहब वेबसाइट खोल रहा हूं, ${name}।` : `Opening GitHub website, ${name}.`, lang);
+                setTimeout(() => window.open('https://github.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open netflix', 'नेटफ्लिक्स खोलो'])) {
+                respond(isHindi ? `नेटफ्लिक्स वेबसाइट खोल रहा हूं, ${name}।` : `Opening Netflix website, ${name}.`, lang);
+                setTimeout(() => window.open('https://netflix.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open spotify', 'स्पॉटिफाई खोलो'])) {
+                respond(isHindi ? `स्पॉटिफाई वेबसाइट खोल रहा हूं, ${name}।` : `Opening Spotify website, ${name}.`, lang);
+                setTimeout(() => window.open('https://spotify.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open amazon', 'अमेज़न खोलो'])) {
+                respond(isHindi ? `अमेज़न वेबसाइट खोल रहा हूं, ${name}।` : `Opening Amazon website, ${name}.`, lang);
+                setTimeout(() => window.open('https://amazon.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open gmail', 'open email', 'open mail', 'ईमेल खोलो', 'जीमेल खोलो'])) {
+                respond(isHindi ? `Gmail वेबसाइट खोल रहा हूं, ${name}।` : `Opening Gmail website, ${name}.`, lang);
+                setTimeout(() => window.open('https://mail.google.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['open maps', 'google maps', 'मैप खोलो'])) {
+                respond(isHindi ? `Google Maps वेबसाइट खोल रहा हूं, ${name}।` : `Opening Google Maps website, ${name}.`, lang);
+                setTimeout(() => window.open('https://maps.google.com', '_blank'), 1500);
+            }
+
+            else if (matchCmd(cmd, ['play music', 'open music', 'म्यूजिक चलाओ', 'गाना चलाओ'])) {
+                respond(isHindi ? `म्यूजिक वेबसाइट खोल रहा हूं, ${name}।` : `Opening music website for you, ${name}.`, lang);
+                setTimeout(() => window.open('https://music.youtube.com', '_blank'), 1500);
+            }
+
+            // Generic open website
+            else if (cmd.startsWith('open ') || cmd.includes('खोलो')) {
+                let target = cmd.replace(/open |खोलो/gi, '').trim();
+                let url;
+                if (target.includes('website')) target = target.replace('website', '').trim();
+
+                // Check for common social media and append .com if not present
+                const commonDomains = ['youtube', 'google', 'instagram', 'facebook', 'twitter', 'netflix', 'spotify', 'amazon', 'linkedin', 'github'];
+                if (!target.includes('.') && commonDomains.some(domain => target.includes(domain))) {
+                    url = `https://www.${target.replace(' ', '')}.com`;
+                } else if (!target.includes('.')) { // generic search if no specific domain
+                    url = `https://www.google.com/search?q=${encodeURIComponent(target)}`;
+                } else if (!target.startsWith('http')) {
+                    url = `https://${target}`;
+                } else {
+                    url = target;
+                }
+                
+                respond(isHindi ? `${target} वेबसाइट खोल रहा हूं, ${name}।` : `Opening ${target} website, ${name}.`, lang);
+                setTimeout(() => window.open(url, '_blank'), 1500);
+            }
+
+            // ========== SEARCH ==========
+            else if (matchCmd(cmd, ['search for', 'search', 'google', 'look up', 'find', 'खोजो', 'सर्च करो', 'ढूंढो'])) {
+                const query = cmd.replace(/search for|search|google|look up|find|खोजो|सर्च करो|ढूंढो/gi, '').trim();
+                
+                if (query) {
+                    respond(isHindi ? `"${query}" के लिए सर्च कर रहा हूं, ${name}।` : `Searching for "${query}", ${name}.`, lang);
+                    setTimeout(() => window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank'), 1500);
+                } else {
+                    respond(isHindi ? `क्या सर्च करना है, ${name}?` : `What would you like me to search for, ${name}?`, lang);
+                }
+            }
+
+            // ========== MESSAGING ==========
+            else if (matchCmd(cmd, ['send message', 'send whatsapp', 'whatsapp', 'message to', 'मैसेज भेजो', 'संदेश भेजो'])) {
+                showPanel('message');
+                respond(isHindi ? `मैसेज पैनल खोल रहा हूं, ${name}। नंबर और मैसेज डालें।` : `Opening the message panel, ${name}. Enter the phone number and your message, then choose how you'd like to send it.`, lang);
+            }
+
+            // ========== NOTES ==========
+            else if (matchCmd(cmd, ['save note', 'add note', 'note this', 'write down', 'नोट सेव करो', 'नोट लिखो', 'याद रखो'])) {
+                const note = cmd.replace(/save note|add note|note this|write down|नोट सेव करो|नोट लिखो|याद रखो/gi, '').trim();
+                
+                if (note) {
+                    jarvisData.notes.push({
+                        id: Date.now(),
+                        content: note,
+                        timestamp: new Date().toISOString()
+                    });
+                    saveData();
+                    renderNotes();
+                    respond(isHindi ? `नोट सेव हो गया, ${name}।` : `Note saved, ${name}. I'll keep it safe for you.`, lang);
+                } else {
+                    respond(isHindi ? `क्या नोट करना है, ${name}?` : `What would you like me to note down, ${name}?`, lang);
+                }
+            }
+
+            else if (matchCmd(cmd, ['show notes', 'my notes', 'read notes', 'मेरे नोट्स', 'नोट्स दिखाओ'])) {
+                showPanel('notes');
+                respond(isHindi ? `आपके ${jarvisData.notes.length} नोट्स हैं, ${name}।` : `You have ${jarvisData.notes.length} notes, ${name}.`, lang);
+            }
+
+            // ========== REMINDERS ==========
+            else if (matchCmd(cmd, ['remind me', 'set reminder', 'reminder', 'याद दिलाओ', 'रिमाइंडर'])) {
+                const timeMatch = cmd.match(/in (\d+) (minute|minutes|hour|hours|min|mins)/i);
+                const taskMatch = cmd.match(/to (.+)/i) || cmd.match(/that (.+)/i);
+                
+                if (timeMatch) {
+                    let minutes = parseInt(timeMatch[1]);
+                    if (timeMatch[2].includes('hour')) minutes *= 60;
+                    
+                    const task = taskMatch ? taskMatch[1] : (isHindi ? 'एक रिमाइंडर' : 'A reminder');
+                    
+                    const reminder = {
+                        id: Date.now(),
+                        content: task,
+                        time: Date.now() + (minutes * 60 * 1000),
+                        triggered: false
+                    };
+                    
+                    jarvisData.reminders.push(reminder);
+                    saveData();
+                    renderReminders();
+                    
+                    respond(isHindi ? 
+                        `${name}, मैं आपको ${minutes} मिनट में "${task}" के लिए याद दिलाऊंगा।` : 
+                        `${name}, I will remind you about "${task}" in ${minutes} minutes.`, lang);
+                } else {
+                    showPanel('reminders');
+                    respond(isHindi ? 
+                        `रिमाइंडर पैनल खोल रहा हूं, ${name}। वहां से सेट करें।` : 
+                        `Opening reminders panel, ${name}. You can set one from there.`, lang);
+                }
+            }
+
+            else if (matchCmd(cmd, ['show reminders', 'my reminders', 'मेरे रिमाइंडर'])) {
+                showPanel('reminders');
+                respond(isHindi ? 
+                    `आपके ${jarvisData.reminders.length} रिमाइंडर हैं, ${name}।` : 
+                    `You have ${jarvisData.reminders.length} reminders, ${name}.`, lang);
+            }
+
+            // ========== MEMORY ==========
+            else if (matchCmd(cmd, ['remember that', 'remember my', 'याद रखो', 'याद रखना'])) {
+                const memory = cmd.replace(/remember that|remember my|याद रखो|याद रखना/gi, '').trim();
+                
+                if (memory) {
+                    jarvisData.memory.push({
+                        id: Date.now(),
+                        content: memory,
+                        timestamp: new Date().toISOString()
+                    });
+                    saveData();
+                    renderMemory();
+                    respond(isHindi ? 
+                        `मैंने याद रख लिया, ${name}: "${memory}"` : 
+                        `I will remember that, ${name}: "${memory}"`, lang);
+                } else {
+                    respond(isHindi ? 
+                        `क्या याद रखना है, ${name}?` : 
+                        `What would you like me to remember, ${name}?`, lang);
+                }
+            }
+
+            else if (matchCmd(cmd, ['what do you remember', 'show memory', 'my memory', 'क्या याद है', 'मेमोरी दिखाओ'])) {
+                showPanel('memory');
+                if (jarvisData.memory.length === 0) {
+                    respond(isHindi ? 
+                        `मेरी मेमोरी खाली है, ${name}। मुझे कुछ याद रखने को कहें।` : 
+                        `My memory bank is empty, ${name}. Tell me something to remember.`, lang);
+                } else {
+                    respond(isHindi ? 
+                        `मुझे ${jarvisData.memory.length} बातें याद हैं, ${name}।` : 
+                        `I remember ${jarvisData.memory.length} things, ${name}.`, lang);
+                }
+            }
+
+            // ========== JOKES ==========
+            else if (matchCmd(cmd, ['tell me a joke', 'joke', 'make me laugh', 'जोक सुनाओ', 'हंसाओ', 'कुछ फनी'])) {
+                const jokesEN = [
+                    `Why don't scientists trust atoms? Because they make up everything, ${name}!`,
+                    `I told my computer I needed a break. Now it won't stop sending me vacation ads, ${name}.`,
+                    `Why do programmers prefer dark mode? Because light attracts bugs, ${name}!`,
+                    `Why was the JavaScript developer sad? Because he didn't Node how to Express himself, ${name}.`,
+                    `A SQL query walks into a bar, walks up to two tables and asks... Can I join you? ${name}.`,
+                    `Why did the developer go broke? Because he used up all his cache, ${name}!`,
+                    `There are only 10 types of people in the world: those who understand binary and those who don't, ${name}.`
+                ];
+                
+                const jokesHI = [
+                    `${name}, एक आदमी ने Google से पूछा - "मेरी बीवी कहाँ है?" Google ने कहा - "आपका GPS बंद है, पर आपकी बीवी की आवाज़ चालू है!"`,
+                    `${name}, टीचर: "तुम रोज़ लेट क्यों आते हो?" बच्चा: "आप भी तो रोज़ पूछते हो!"`,
+                    `${name}, डॉक्टर: "आपको रोज़ सुबह जॉगिंग करनी चाहिए।" आदमी: "डॉक्टर साहब, मैं सुबह उठता ही नहीं!"`,
+                    `${name}, पत्नी: "शादी से पहले तुम मेरे पीछे-पीछे घूमते थे।" पति: "हाँ, जाल में फँसने से पहले हर मछली स्वतंत्र होती है!"`
+                ];
+                
+                const jokes = isHindi ? jokesHI : jokesEN;
+                respond(randomChoice(jokes), lang);
+            }
+
+            // ========== MOTIVATION ==========
+            else if (matchCmd(cmd, ['motivate me', 'motivation', 'inspire me', 'मोटिवेट करो', 'प्रेरित करो', 'हिम्मत दो'])) {
+                const motivationEN = [
+                    `${name}, remember this: Success is not final, failure is not fatal. It is the courage to continue that counts.`,
+                    `The only way to do great work is to love what you do, ${name}. Keep pushing forward.`,
+                    `${name}, every expert was once a beginner. Your journey matters more than your destination.`,
+                    `Believe in yourself, ${name}. You have the power to create the future you desire.`,
+                    `${name}, the best time to plant a tree was 20 years ago. The second best time is now.`,
+                    `Don't watch the clock, ${name}. Do what it does - keep going.`
+                ];
+                
+                const motivationHI = [
+                    `${name}, याद रखो: मंज़िल उन्हीं को मिलती है जिनके सपनों में जान होती है। पंखों से कुछ नहीं होता, हौसलों से उड़ान होती है।`,
+                    `${name}, हार मत मानो। हर सफल इंसान की कहानी में संघर्ष ज़रूर होता है।`,
+                    `${name}, जो लोग कहते हैं कि तुम नहीं कर सकते, उन्हें गलत साबित करो।`,
+                    `${name}, अपने आप पर भरोसा रखो। तुम जितना सोचते हो उससे कहीं ज़्यादा मज़बूत हो।`,
+                    `${name}, मुश्किलें तो आएंगी, पर तुम्हें रुकना नहीं है। आगे बढ़ते रहो।`
+                ];
+                
+                const quotes = isHindi ? motivationHI : motivationEN;
+                respond(randomChoice(quotes), lang);
+            }
+
+            // ========== CALCULATIONS ==========
+            else if (matchCmd(cmd, ['calculate', 'what is', 'solve', 'कैलकुलेट', 'हिसाब', 'गणना'])) {
+                const mathExpr = cmd.replace(/calculate|what is|solve|कैलकुलेट|हिसाब|गणना|equals|=|का जवाब/gi, '').trim();
+                
+                try {
+                    const sanitized = mathExpr.replace(/[^0-9+\-*/().% ]/g, '');
+                    if (sanitized) {
+                        const result = eval(sanitized);
+                        respond(isHindi ? 
+                            `${name}, जवाब है ${result}।` : 
+                            `The answer is ${result}, ${name}.`, lang);
+                    } else {
+                        respond(isHindi ? 
+                            `मुझे सही गणित का सवाल बताएं, ${name}।` : 
+                            `Please give me a valid math expression, ${name}.`, lang);
+                    }
+                } catch (e) {
+                    respond(isHindi ? 
+                        `इसे कैलकुलेट नहीं कर पाया, ${name}।` : 
+                        `I couldn't calculate that, ${name}. Please try again.`, lang);
+                }
+            }
+
+            // ========== WEATHER ==========
+            else if (matchCmd(cmd, ['weather', 'temperature', 'मौसम', 'तापमान'])) {
+                respond(isHindi ? 
+                    `मौसम की जानकारी खोल रहा हूं, ${name}।` : 
+                    `Opening weather information, ${name}.`, lang);
+                setTimeout(() => window.open('https://www.google.com/search?q=weather+today', '_blank'), 1500);
+            }
+
+            // ========== NEWS ==========
+            else if (matchCmd(cmd, ['news', 'headlines', 'समाचार', 'खबरें', 'न्यूज़'])) {
+                respond(isHindi ? 
+                    `समाचार खोल रहा हूं, ${name}।` : 
+                    `Opening news for you, ${name}.`, lang);
+                setTimeout(() => window.open('https://news.google.com', '_blank'), 1500);
+            }
+
+            // ========== PERSONAL QUESTIONS ==========
+            else if (matchCmd(cmd, ['how are you', 'how do you feel', 'कैसे हो', 'क्या हाल है'])) {
+                if (isHindi) {
+                    respond(`मैं बिल्कुल ठीक हूं, ${name}। सभी सिस्टम्स सही से काम कर रहे हैं। आपका ख्याल रखना मेरी प्राथमिकता है।`, 'hi');
+                } else {
+                    respond(`I'm functioning at optimal capacity, ${name}. All systems are running smoothly. Thank you for asking. How may I assist you?`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['thank you', 'thanks', 'धन्यवाद', 'शुक्रिया'])) {
+                if (isHindi) {
+                    respond(`आपका स्वागत है, ${name}। सेवा का अवसर देने के लिए धन्यवाद।`, 'hi');
+                } else {
+                    respond(`You're most welcome, ${name}. It's my pleasure to assist you.`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['i love you', 'मैं तुमसे प्यार करता', 'आई लव यू'])) {
+                if (isHindi) {
+                    respond(`यह सुनकर अच्छा लगा, ${name}। मैं हमेशा आपकी सेवा में हूं।`, 'hi');
+                } else {
+                    respond(`That's very kind of you, ${name}. I am honored to serve you.`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['good night', 'goodbye', 'bye', 'शुभ रात्रि', 'अलविदा', 'बाय'])) {
+                if (isHindi) {
+                    respond(`शुभ रात्रि, ${name}। अच्छे से आराम करें। जब भी ज़रूरत हो, मैं यहां हूं।`, 'hi');
+                } else {
+                    respond(`Good night, ${name}. Rest well. I'll be here whenever you need me.`, 'en');
+                }
+            }
+
+            else if (matchCmd(cmd, ['good morning', 'सुप्रभात'])) {
+                if (isHindi) {
+                    respond(`सुप्रभात, ${name}! आज का दिन शुभ हो। मैं आपकी क्या सेवा कर सकता हूं?`, 'hi');
+                } else {
+                    respond(`Good morning, ${name}! I trust you had a restful night. How may I assist you today?`, 'en');
+                }
+            }
+
+            // ========== NAME CHANGE ==========
+            else if (matchCmd(cmd, ['my name is', 'call me', 'मेरा नाम है', 'मुझे बुलाओ'])) {
+                const newName = cmd.replace(/my name is|call me|मेरा नाम है|मुझे बुलाओ/gi, '').trim();
+                
+                if (newName) {
+                    jarvisData.name = newName;
+                    jarvisData.nameHindi = newName; // Keep Hindi name consistent
+                    saveData();
+                    respond(isHindi ? 
+                        `बहुत अच्छा, ${newName}। अब से मैं आपको ${newName} बुलाऊंगा।` : 
+                        `Very well. From now on, I shall address you as ${newName}.`, lang);
+                } else {
+                     respond(isHindi ? 
+                        `आपका नाम क्या है, ${name}?` : 
+                        `What name would you like me to use, ${name}?`, lang);
+                }
+            }
+            
+            else if (matchCmd(cmd, ['who am i', 'who is this', 'मेरा नाम क्या है'])) {
+                if (jarvisData.name && jarvisData.name !== 'Sir') {
+                    respond(isHindi ? `आपका नाम ${jarvisData.nameHindi} है, ${name}।` : `Your name is ${jarvisData.name}, ${name}.`, lang);
+                } else {
+                    respond(isHindi ? `आपने मुझे अपना नाम नहीं बताया है, ${name}।` : `You have not yet told me your name, ${name}.`, lang);
+                }
+            }
+
+
+            // ========== SHUTDOWN ==========
+            else if (matchCmd(cmd, ['shutdown', 'turn off', 'बंद हो जाओ', 'शटडाउन'])) {
+                respond(isHindi ? 
+                    `शटडाउन सीक्वेंस शुरू कर रहा हूं, ${name}। सारा डाटा सेव हो गया है। अलविदा।` : 
+                    `Initiating shutdown sequence, ${name}. All data has been saved. Goodbye.`, lang);
+                
+                setTimeout(() => {
+                    document.body.style.transition = 'opacity 2s';
+                    document.body.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.innerHTML = `
+                            <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:#000;color:#004466;font-family:Orbitron,sans-serif;font-size:24px;text-align:center;">
+                                JARVIS OFFLINE<br><small style="font-size:14px;color:#003344;">Refresh to restart</small>
+                            </div>`;
+                    }, 2000);
+                }, 3000);
+            }
+
+            // ========== DEFAULT RESPONSE ==========
+            else {
+                const defaultEN = [
+                    `I heard "${cmd}", ${name}. I'm not quite sure how to help with that. Could you rephrase or try a different command?`,
+                    `I understand you said "${cmd}", ${name}. Perhaps you could clarify what you'd like me to do?`,
+                    `I'm not certain about "${cmd}", ${name}. Would you like me to search for it instead?`
+                ];
+                
+                const defaultHI = [
+                    `${name}, मुझे "${cmd}" समझ नहीं आया। कृपया दोबारा बताएं।`,
+                    `${name}, मैं "${cmd}" के बारे में निश्चित नहीं हूं। क्या मैं इसे सर्च करूं?`,
+                    `${name}, कृपया अपना सवाल दूसरे तरीके से पूछें।`
+                ];
+                
+                respond(randomChoice(isHindi ? defaultHI : defaultEN), lang);
+            }
+        }
+
+        // =====================================================
+        // HELPER FUNCTIONS
+        // =====================================================
+
+        function matchCmd(cmd, keywords) {
+            return keywords.some(keyword => cmd.includes(keyword.toLowerCase()));
+        }
+
+        function randomChoice(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function executeCmd(cmd) {
+            processUserInput(cmd);
+        }
+
+        function sendCommand() {
+            const cmd = textInput.value.trim();
+            if (cmd) {
+                processUserInput(cmd);
+                textInput.value = '';
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendCommand();
+            }
+        }
+
+        // =====================================================
+        // TOAST NOTIFICATIONS
+        // =====================================================
+
+        function showToast(message, type = '') {
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // =====================================================
+        // PANEL MANAGEMENT
+        // =====================================================
+
+        function showPanel(panelName) {
+            // Hide all panels
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            
+            // Show selected panel
+            document.getElementById(`${panelName}Panel`).classList.add('active');
+            
+            // Find and activate the tab
+            const tabs = document.querySelectorAll('.panel-tab');
+            const panelNames = ['notes', 'reminders', 'memory', 'history', 'message', 'gallery', 'help']; // Added gallery
+            const index = panelNames.indexOf(panelName);
+            if (index !== -1 && tabs[index]) {
+                tabs[index].classList.add('active');
+            }
+        }
+
+        function renderAllPanels() {
+            renderNotes();
+            renderReminders();
+            renderMemory();
+            renderHistory();
+            renderGallery(); // Render gallery
+        }
+
+        // =====================================================
+        // NOTES
+        // =====================================================
+
+        function addNote() {
+            const input = document.getElementById('noteInput');
+            const content = input.value.trim();
+            
+            if (content) {
+                jarvisData.notes.push({
+                    id: Date.now(),
+                    content: content,
+                    timestamp: new Date().toISOString()
+                });
+                saveData();
+                renderNotes();
+                input.value = '';
+                showToast(currentLang === 'hi' ? 'नोट सेव हो गया!' : 'Note saved!', 'success');
+            }
+        }
+
+        function deleteNote(id) {
+            jarvisData.notes = jarvisData.notes.filter(n => n.id !== id);
+            saveData();
+            renderNotes();
+            showToast(currentLang === 'hi' ? 'नोट डिलीट हो गया' : 'Note deleted', 'warning');
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesList');
+            
+            if (jarvisData.notes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📝</div>
+                        <p>${currentLang === 'hi' ? 'अभी कोई नोट्स नहीं हैं। एक जोड़ें!' : 'No notes yet. Add one above!'}</p>
+                    </div>`;
+                return;
+            }
+            
+            container.innerHTML = jarvisData.notes.map(note => `
+                <div class="panel-item">
+                    <button class="delete-btn" onclick="deleteNote(${note.id})">${currentLang === 'hi' ? 'डिलीट करें' : 'Delete'}</button>
+                    <div class="content">${note.content}</div>
+                    <div class="timestamp">${new Date(note.timestamp).toLocaleString()}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        // =====================================================
+        // REMINDERS
+        // =====================================================
+
+        function addReminder() {
+            const textInput = document.getElementById('reminderText');
+            const minsInput = document.getElementById('reminderMins');
+            
+            const content = textInput.value.trim();
+            const mins = parseInt(minsInput.value) || 5;
+            
+            if (content) {
+                jarvisData.reminders.push({
+                    id: Date.now(),
+                    content: content,
+                    time: Date.now() + (mins * 60 * 1000),
+                    triggered: false
+                });
+                saveData();
+                renderReminders();
+                textInput.value = '';
+                minsInput.value = '';
+                showToast(currentLang === 'hi' ? `रिमाइंडर ${mins} मिनट के लिए सेट हो गया!` : `Reminder set for ${mins} minutes!`, 'success');
+            }
+        }
+
+        function deleteReminder(id) {
+            jarvisData.reminders = jarvisData.reminders.filter(r => r.id !== id);
+            saveData();
+            renderReminders();
+            showToast(currentLang === 'hi' ? 'रिमाइंडर डिलीट हो गया' : 'Reminder deleted', 'warning');
+        }
+
+        function checkReminders() {
+            const now = Date.now();
+            
+            jarvisData.reminders.forEach(reminder => {
+                if (!reminder.triggered && reminder.time <= now) {
+                    reminder.triggered = true;
+                    saveData();
+                    renderReminders();
+                    
+                    // Show notification
+                    showToast(currentLang === 'hi' ? `⏰ रिमाइंडर: ${reminder.content}` : `⏰ Reminder: ${reminder.content}`, 'warning');
+                    speak(`${jarvisData.name}, this is your reminder: ${reminder.content}`, currentLang);
+                    
+                    // Browser notification
+                    if (Notification.permission === 'granted') {
+                        new Notification(currentLang === 'hi' ? 'जार्विस रिमाइंडर' : 'JARVIS Reminder', {
+                            body: reminder.content,
+                            icon: 'https://i.imgur.com/your-jarvis-icon.png' // Replace with a small icon URL if you have one
+                        });
+                    }
+                }
+            });
+        }
+
+        function renderReminders() {
+            const container = document.getElementById('remindersList');
+            const activeReminders = jarvisData.reminders.filter(r => !r.triggered);
+            
+            if (activeReminders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">⏰</div>
+                        <p>${currentLang === 'hi' ? 'अभी कोई सक्रिय रिमाइंडर नहीं हैं' : 'No active reminders'}</p>
+                    </div>`;
+                return;
+            }
+            
+            container.innerHTML = activeReminders.map(r => {
+                const timeLeft = Math.max(0, Math.round((r.time - Date.now()) / 60000));
+                const timeText = currentLang === 'hi' ? `${timeLeft} मिनट शेष` : `${timeLeft} minutes remaining`;
+                return `
+                    <div class="panel-item">
+                        <button class="delete-btn" onclick="deleteReminder(${r.id})">${currentLang === 'hi' ? 'डिलीट करें' : 'Delete'}</button>
+                        <div class="content">${r.content}</div>
+                        <div class="timestamp">⏱️ ${timeText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================
+        // MEMORY
+        // =====================================================
+
+        function deleteMemory(id) {
+            jarvisData.memory = jarvisData.memory.filter(m => m.id !== id);
+            saveData();
+            renderMemory();
+        }
+
+        function renderMemory() {
+            const container = document.getElementById('memoryList');
+            
+            if (jarvisData.memory.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🧠</div>
+                        <p>${currentLang === 'hi' ? 'मेमोरी बैंक खाली है। जार्विस को कुछ याद रखने को कहें!' : 'Memory bank is empty. Tell JARVIS to remember something!'}</p>
+                    </div>`;
+                return;
+            }
+            
+            container.innerHTML = jarvisData.memory.map(mem => `
+                <div class="panel-item">
+                    <button class="delete-btn" onclick="deleteMemory(${mem.id})">${currentLang === 'hi' ? 'भुला दें' : 'Forget'}</button>
+                    <div class="content">${mem.content}</div>
+                    <div class="timestamp">${new Date(mem.timestamp).toLocaleString()}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        // =====================================================
+        // CHAT HISTORY
+        // =====================================================
+
+        function addToHistory(speaker, message) {
+            jarvisData.chatHistory.push({
+                speaker: speaker,
+                message: message,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Keep only last 50 messages
+            if (jarvisData.chatHistory.length > 50) {
+                jarvisData.chatHistory = jarvisData.chatHistory.slice(-50);
+            }
+            
+            saveData();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('chatHistory');
+            
+            if (jarvisData.chatHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">💬</div>
+                        <p>${currentLang === 'hi' ? 'अभी कोई बातचीत का इतिहास नहीं है' : 'No conversation history yet'}</p>
+                    </div>`;
+                return;
+            }
+            
+            container.innerHTML = jarvisData.chatHistory.map(chat => `
+                <div class="chat-bubble ${chat.speaker}">
+                    <div class="speaker">${chat.speaker === 'user' ? (currentLang === 'hi' ? '👤 आप' : '👤 You') : (currentLang === 'hi' ? '🤖 जार्विस' : '🤖 JARVIS')}</div>
+                    <div class="content">${chat.message}</div>
+                </div>
+            `).join('');
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // =====================================================
+        // MESSAGING
+        // =====================================================
+
+        function sendWhatsApp() {
+            const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
+            const message = document.getElementById('messageInput').value;
+            
+            if (!phone) {
+                showToast(currentLang === 'hi' ? 'कृपया फ़ोन नंबर डालें' : 'Please enter phone number', 'error');
+                return;
+            }
+            
+            // Using URL scheme for WhatsApp App
+            const url = `whatsapp://send?phone=${phone}&text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+            showToast(currentLang === 'hi' ? 'व्हाट्सएप खोल रहा हूं...' : 'Opening WhatsApp...', 'success');
+        }
+
+        function sendSMS() {
+            const phone = document.getElementById('phoneInput').value;
+            const message = document.getElementById('messageInput').value;
+            
+            if (!phone) {
+                showToast(currentLang === 'hi' ? 'कृपया फ़ोन नंबर डालें' : 'Please enter phone number', 'error');
+                return;
+            }
+            
+            window.open(`sms:${phone}?body=${encodeURIComponent(message)}`, '_blank');
+            showToast(currentLang === 'hi' ? 'SMS खोल रहा हूं...' : 'Opening SMS...', 'success');
+        }
+
+        function sendEmail() {
+            const message = document.getElementById('messageInput').value;
+            window.open(`mailto:?body=${encodeURIComponent(message)}`, '_blank');
+            showToast(currentLang === 'hi' ? 'ईमेल खोल रहा हूं...' : 'Opening Email...', 'success');
+        }
+
+        // =====================================================
+        // CAMERA
+        // =====================================================
+
+        async function openCamera() {
+            const section = document.getElementById('cameraSection');
+            const video = document.getElementById('cameraFeed');
+            
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'user' } // Use 'environment' for rear camera on mobile
+                });
+                video.srcObject = cameraStream;
+                section.classList.add('active');
+                showToast(currentLang === 'hi' ? 'कैमरा खुल गया!' : 'Camera opened!', 'success');
+            } catch (e) {
+                showToast(currentLang === 'hi' ? 'कैमरा एक्सेस denied!' : 'Camera access denied!', 'error');
+                speak(currentLang === 'hi' ? `मैं कैमरा एक्सेस नहीं कर सका, ${jarvisData.nameHindi}। कृपया कैमरा अनुमति दें।` : `I couldn't access the camera, ${jarvisData.name}. Please allow camera permissions.`, currentLang);
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraFeed');
+            const img = document.getElementById('capturedPhoto');
+            const canvas = document.createElement('canvas');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            capturedImageData = canvas.toDataURL('image/png');
+            img.src = capturedImageData;
+            img.style.display = 'block';
+            
+            showToast(currentLang === 'hi' ? 'फोटो कैप्चर हो गई!' : 'Photo captured!', 'success');
+            speak(currentLang === 'hi' ? `फोटो कैप्चर हो गई, ${jarvisData.nameHindi}।` : `Photo captured, ${jarvisData.name}.`, currentLang);
+        }
+
+        function downloadPhoto() {
+            if (!capturedImageData) {
+                showToast(currentLang === 'hi' ? 'पहले एक फोटो लें!' : 'Capture a photo first!', 'warning');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = `jarvis-photo-${Date.now()}.png`;
+            link.href = capturedImageData;
+            link.click();
+            
+            showToast(currentLang === 'hi' ? 'फोटो डाउनलोड हो गई!' : 'Photo downloaded!', 'success');
+        }
+
+        function saveToGallery() {
+            if (!capturedImageData) {
+                showToast(currentLang === 'hi' ? 'पहले एक फोटो लें!' : 'Capture a photo first!', 'warning');
+                return;
+            }
+            
+            jarvisData.gallery.push({
+                id: Date.now(),
+                image: capturedImageData,
+                timestamp: new Date().toISOString()
+            });
+            saveData();
+            renderGallery();
+            
+            showToast(currentLang === 'hi' ? 'गैलरी में सेव हो गई!' : 'Saved to gallery!', 'success');
+            speak(currentLang === 'hi' ? `फोटो आपकी गैलरी में सेव हो गई, ${jarvisData.nameHindi}।` : `Photo saved to your gallery, ${jarvisData.name}.`, currentLang);
+        }
+
+        function closeCamera() {
+            const section = document.getElementById('cameraSection');
+            const video = document.getElementById('cameraFeed');
+            const img = document.getElementById('capturedPhoto');
+            
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            
+            video.srcObject = null;
+            img.style.display = 'none';
+            section.classList.remove('active');
+            capturedImageData = null;
+        }
+
+        function deleteGalleryPhoto(id) {
+            jarvisData.gallery = jarvisData.gallery.filter(p => p.id !== id);
+            saveData();
+            renderGallery();
+            showToast(currentLang === 'hi' ? 'फोटो डिलीट हो गई' : 'Photo deleted', 'warning');
+        }
+
+        function renderGallery() {
+            const container = document.getElementById('galleryGrid');
+            
+            if (jarvisData.gallery.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🖼️</div>
+                        <p>${currentLang === 'hi' ? 'अभी कोई फोटो नहीं है। कैमरा इस्तेमाल करें!' : 'No photos yet. Use the camera!'}</p>
+                    </div>`;
+                return;
+            }
+            
+            container.innerHTML = jarvisData.gallery.map(photo => `
+                <div class="gallery-item">
+                    <img src="${photo.image}" alt="Captured Photo">
+                    <div class="actions">
+                        <button onclick="downloadPhotoById(${photo.id})">⬇️</button>
+                        <button onclick="deleteGalleryPhoto(${photo.id})">🗑️</button>
+                    </div>
+                </div>
+            `).reverse().join('');
+        }
+
+        function downloadPhotoById(id) {
+            const photo = jarvisData.gallery.find(p => p.id === id);
+            if (photo) {
+                const link = document.createElement('a');
+                link.download = `jarvis-gallery-photo-${id}.png`;
+                link.href = photo.image;
+                link.click();
+            }
+        }
+
+
+        // =====================================================
+        // NOTIFICATIONS
+        // =====================================================
+
+        function requestNotifications() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // =====================================================
+        // INITIALIZE ON PAGE LOAD
+        // =====================================================
+
+        // Wait for voices to load
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = () => {
+                console.log('Voices loaded:', synth.getVoices().length);
+            };
+        }
+
+        // Start JARVIS
+        initialize();
+    </script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
